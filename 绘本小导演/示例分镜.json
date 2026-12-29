@@ -1,0 +1,117 @@
+{
+  "project": "一盏灯",
+  "title": "留一盏灯",
+  "scenes": [
+    {
+      "id": "s1",
+      "label": "山坡上的晚风",
+      "text": "傍晚，山坡上的风停了。",
+      "seconds": 3.5,
+      "timing": [
+        [
+          0.85,
+          3.18
+        ]
+      ],
+      "light": "黄昏",
+      "actors": [
+        "idle",
+        "sheep"
+      ],
+      "move": "全景",
+      "note": "从山谷走近牧童。",
+      "silent": true,
+      "fx": "山谷/bell.wav"
+    },
+    {
+      "id": "s2",
+      "label": "小羊的悄悄话",
+      "text": [
+        "小羊悄悄地问阿禾：",
+        "“你说，大灰狼也会怕黑吗？”"
+      ],
+      "light": "黄昏",
+      "move": "对话",
+      "seconds": 6.625,
+      "timing": [
+        [
+          0.1,
+          2.23
+        ],
+        [
+          2.52,
+          6.14
+        ]
+      ],
+      "actors": [
+        "idle",
+        {
+          "asset": "lamb",
+          "action": "跳跃"
+        }
+      ],
+      "note": "小羊跳到阿禾面前，抬头发问。",
+      "silent": true,
+      "turn": true
+    },
+    {
+      "id": "s3",
+      "label": "林子里有谁",
+      "text": "阿禾想了想，笑着说：",
+      "light": "夜晚",
+      "place": "树林",
+      "seconds": 3.875,
+      "timing": [
+        [
+          0.36,
+          3.67
+        ]
+      ],
+      "actors": [
+        {
+          "asset": "wolf",
+          "action": "跑入",
+          "x": -0.51,
+          "side": -0.2,
+          "height": 1.35
+        }
+      ],
+      "move": "穿行",
+      "note": "想象中的狼，正一个人穿过昏暗的林子。",
+      "silent": true
+    },
+    {
+      "id": "s4",
+      "label": "为你点亮",
+      "text": "“那咱们给它留一盏灯吧。”",
+      "light": "暖光",
+      "place": "村口",
+      "seconds": 4.125,
+      "timing": [
+        [
+          0.16,
+          3.24
+        ]
+      ],
+      "actors": [
+        {
+          "asset": "hug",
+          "x": -1.24,
+          "side": -0.57
+        },
+        {
+          "asset": "lamp",
+          "x": 1.43,
+          "side": 0.98,
+          "height": 1.37,
+          "action": "出现",
+          "at": 0.2
+        }
+      ],
+      "move": "靠近",
+      "note": "阿禾抱起小羊，温暖的灯在路旁亮起。",
+      "silent": true,
+      "turn": true
+    }
+  ]
+}

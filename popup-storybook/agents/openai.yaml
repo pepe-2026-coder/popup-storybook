@@ -1,0 +1,4 @@
+interface:
+  display_name: "立体绘本导演"
+  short_description: "用 Vivian 女声制作 PBook，复用纸件并批量导出横屏绘本和竖屏探险"
+  default_prompt: "用 $popup-storybook 把《狼来了》拍成立体绘本，由 Vivian 温柔讲述，横屏翻书，竖屏向前探险。"
