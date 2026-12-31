@@ -1,0 +1,28 @@
+[package]
+name = "paperwalk-nas"
+version = "2.1.4"
+edition = "2021"
+
+[lib]
+name = "pbook_core"
+path = "../rust/src/lib.rs"
+
+[[bin]]
+name = "paperwalk-nas"
+path = "main.rs"
+
+[dependencies]
+anyhow = "1"
+serde_json = { version="1", features=["preserve_order", "float_roundtrip"] }
+zip = { version="2.4", default-features=false, features=["deflate"] }
+sha2 = "0.10"
+tiny_http = "0.12"
+form_urlencoded = "1"
+tempfile = "3"
+rand = "0.8"
+hound = "3.5"
+skia-safe = "=0.90.0"
+
+[profile.release]
+debug = 0
+strip = true

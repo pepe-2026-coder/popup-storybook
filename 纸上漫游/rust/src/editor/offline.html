@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>纸上漫游</title>
+<style>
+:root{color-scheme:dark;--paper:#fff8e7;--gold:#ffe2a2;--mint:#b5e4d9;--ink:#071e2d;--control:44px;
+  font:15px/1.45 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:var(--paper);background:#07151e;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+html,body,#player{margin:0;width:100%;height:100%;overflow:hidden}
+[hidden]{display:none!important}
+#player{position:fixed;inset:0;display:grid;place-items:center;isolation:isolate;user-select:none;background:#07151e}
+#player:fullscreen{width:100%;height:100%}
+#canvas{display:block;width:min(100vw,177.777778vh);width:min(100vw,177.777778dvh);height:auto;aspect-ratio:16/9;max-height:100%;object-fit:contain;touch-action:manipulation;cursor:pointer}
+audio{display:none}
+button{border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:0;width:var(--control);height:var(--control);border-radius:50%;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg{display:block;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+.hud{position:absolute;inset-inline:0;display:flex;align-items:center;gap:8px;transition:opacity .32s ease;z-index:2;
+  padding-inline:max(2.3vw,env(safe-area-inset-left)) max(2.3vw,env(safe-area-inset-right))}
+#heading{top:0;padding-top:max(15px,env(safe-area-inset-top));padding-bottom:42px;background:linear-gradient(#051523ae,transparent);pointer-events:none;text-shadow:0 1px 7px #0009}
+#heading svg{width:28px;height:28px;color:var(--gold)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(14px,1.45vw,20px);font-weight:600;letter-spacing:.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fcfbf0e3;padding-left:16px;margin-left:8px;border-left:1px solid #ffffff60;min-width:0}
+#controls{bottom:0;padding-bottom:max(10px,env(safe-area-inset-bottom));padding-top:23px;background:linear-gradient(transparent,#041827b8 34%,#041827ee);gap:clamp(2px,.53vw,9px);pointer-events:none}
+#controls>*{pointer-events:auto}
+#player.quiet #controls,#player.quiet #heading{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#player.quiet #controls>*,#player.quiet #heading>*{pointer-events:none}
+#player.quiet #canvas{cursor:none}
+#play{background:var(--gold);color:var(--ink);box-shadow:0 2px 9px #06172442;margin-right:4px}
+#play svg{fill:currentColor;stroke-width:1.5}
+#cc[aria-pressed=true]{color:var(--gold)}
+#clock{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;letter-spacing:.025em;white-space:nowrap;text-shadow:0 1px 4px #0008}
+#clock span{opacity:.72}
+#volume{width:clamp(56px,6vw,95px);flex:none;margin-inline:0 6px;--fill:var(--mint)}
+#rail{flex:1;display:flex;align-items:center;position:relative;min-width:50px;margin-inline:9px}
+input[type=range]{--fill:var(--gold);--pos:0%;--track:linear-gradient(90deg,var(--fill) 0 var(--pos),#d3e0e555 var(--pos) 100%);display:block;appearance:none;cursor:pointer;background:transparent;width:100%;height:var(--control);padding:0;margin:0;min-width:0;touch-action:none;border-radius:7px}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:var(--track)}
+input[type=range]::-moz-range-track{height:5px;border-radius:6px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--fill);box-shadow:0 1px 5px #0005;margin-top:-4.5px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--fill)}
+#preview{position:absolute;bottom:100%;transform:translateX(-50%);background:#081e2ff2;color:var(--paper);padding:5px 10px;border-radius:7px;font-size:13px;white-space:nowrap;max-width:min(300px,70vw);text-overflow:ellipsis;overflow:hidden;pointer-events:none}
+#notice{position:absolute;z-index:3;top:max(11%,55px);left:50%;transform:translateX(-50%);font-size:14px;white-space:nowrap;padding:7px 15px;background:#061c2dd9;border-radius:20px;pointer-events:none}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90%;background:#102d3bf7;box-shadow:0 10px 50px #00131f40;border-radius:18px;padding:17px 24px;text-align:center;line-height:1.7}
+#message p{overflow-wrap:anywhere}
+#retry{width:auto;padding:0 18px;background:var(--gold);color:var(--ink);border-radius:22px;margin-top:14px}
+#drawer{color:var(--paper);position:absolute;inset:0 0 0 auto;margin:0;padding:0;width:min(390px,94vw);max-width:none;height:100%;max-height:none;border:0;background:#0e2939fa;box-shadow:-12px 0 60px #00101a40}
+#drawer[open]{display:flex;flex-direction:column}
+#drawer::backdrop{background:#00122455}
+#drawer header{display:flex;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px 23px;border-bottom:1px solid #c3e0e124}
+h2{font-size:19px;letter-spacing:.05em}
+#count{color:var(--mint);font-size:13px}
+#close{margin-left:auto}
+#scenes{list-style:none;margin:0;padding:12px max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) 12px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#75949766 transparent}
+#scenes li+li{margin-top:3px}
+#scenes button{display:grid;grid-template-columns:2em 1fr auto;gap:10px;border-radius:11px;padding:13px 14px;text-align:left;width:100%;height:auto;font-size:15px;overflow-wrap:anywhere}
+#scenes button[aria-current=true]{background:#fee3a920;color:var(--gold)}
+#scenes small,#scenes time{font-size:13px;opacity:.7}
+#scenes time{font-variant-numeric:tabular-nums}
+@media(hover:hover){button:hover{background:#e0ede822}#play:hover{background:#ffedc7}}
+@media(max-width:850px),(max-height:540px){
+  :root{--control:40px}#controls{gap:1px;padding-bottom:max(4px,env(safe-area-inset-bottom));padding-top:13px}
+  #heading{padding-top:max(9px,env(safe-area-inset-top));padding-bottom:23px}#volume{width:48px}
+  #clock{font-size:12px;gap:4px}#rail{margin-inline:8px}svg{width:21px;height:21px}
+}
+@media(max-width:670px){#volume,#prev,#next{display:none}#now{font-size:12px}#controls{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}}
+@media(max-width:460px){#controls{flex-wrap:wrap;justify-content:space-between}#rail{order:-1;flex-basis:100%}#seek{height:28px}#now{display:none}#clock{flex:1}}
+@media(prefers-reduced-motion:reduce){.hud,#player.quiet #controls,#player.quiet #heading{transition:none}}
+</style>
+</head>
+<body>
+<main id="player">
+  <canvas id="canvas" width="1920" height="1080" aria-label="动画画面"></canvas>
+  <audio id="audio" preload="auto"></audio>
+  <header id="heading" class="hud" hidden>
+    <svg viewBox="0 0 30 30" aria-hidden="true"><path d="m3 13 23-9-7 21-5-8-11-4Zm11 4 12-13m-12 13-1 7 4-3M3 24q3 3 7 1"/></svg>
+    <h1 id="title"></h1><span id="now"></span>
+  </header>
+  <nav id="controls" class="hud" aria-label="播放控制" hidden>
+    <button id="play" type="button" aria-keyshortcuts="Space K"></button>
+    <button id="prev" type="button" aria-keyshortcuts="["></button>
+    <button id="next" type="button" aria-keyshortcuts="]"></button>
+    <div id="rail">
+      <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="播放进度">
+      <output id="preview" hidden></output>
+    </div>
+    <div id="clock"><time id="elapsed">00:00</time><span>/</span><span id="duration"></span></div>
+    <button id="mute" type="button" aria-keyshortcuts="M"></button>
+    <input type="range" id="volume" min="0" max="1" step=".01" value="1" aria-label="音量">
+    <button id="cc" type="button" aria-keyshortcuts="C"></button>
+    <button id="chapters" type="button" aria-controls="drawer" aria-haspopup="dialog"></button>
+    <button id="full" type="button" aria-keyshortcuts="F"></button>
+  </nav>
+  <div id="notice" role="status" hidden></div>
+  <section id="message" role="status"><p id="info">正在打开动画…</p><button type="button" id="retry" hidden>重新打开</button></section>
+  <dialog id="drawer" aria-labelledby="listTitle">
+    <header><h2 id="listTitle">选择分幕</h2><span id="count"></span><button id="close" type="button" autofocus></button></header>
+    <ol id="scenes"></ol>
+  </dialog>
+</main>
+<script id="storyBytes" type="application/octet-stream">%%DATA%%</script>
+<script id="voiceBytes" type="application/octet-stream">%%AUDIO%%</script>
+<script id="moduleBytes" type="application/octet-stream">%%WASM%%</script>
+<script>%%GRAPHIC_JS%%</script>
+<script>%%PLAYER_JS%%</script>
+</body>
+</html>

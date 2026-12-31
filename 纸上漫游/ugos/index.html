@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>纸上漫游 · 家庭书架</title><link href="mark.svg" rel="icon"><link href="nas.css" rel="stylesheet"><script defer src="nas.js"></script></head>
+<body>
+<section id="gate" hidden>
+<form id="signin"><img src="mark.svg" width="80" alt=""><h1>纸上漫游</h1><p>打开家里的绘本书架</p>
+<label for="pin">书架访问码</label><input type="password" id="pin" placeholder="输入安装播放器时设置的访问码" autocomplete="current-password" required maxlength="80">
+<button class="gold">进入书架</button><output id="reason" role="alert"></output></form>
+</section>
+<main id="shelf" hidden>
+<header><div class="brand"><img src="mark.svg" width="43" alt="">纸上漫游</div><span class="muted">家庭书架</span>
+<div class="spacer"></div><input id="search" type="search" placeholder="搜索书名或合集" aria-label="搜索书名或合集">
+<button id="refresh">刷新</button><button id="logout">退出</button></header>
+<div id="hero">
+<img id="art" alt=""><div class="fade"></div><div id="feature">
+<span id="series"></span><h1 id="title"></h1><p id="meta"></p>
+<div class="line"><button id="start" class="gold">▶　开始阅读</button><button id="chain">连续播放</button></div>
+</div></div>
+<div class="titlebar"><h2>我的合集</h2><button id="manage">管理合集</button></div>
+<nav id="tabs" aria-label="选择合集"></nav>
+<div class="titlebar"><h2 id="label">全部绘本</h2><small id="count"></small></div>
+<p id="empty" hidden></p><section id="grid"></section><p id="notice"></p>
+</main>
+<section id="theater" hidden>
+<canvas id="film" aria-label="绘本画面"></canvas><audio id="audio" preload="auto"></audio>
+<div class="hud top"><button id="back">‹　书架</button><strong id="now"></strong><div class="spacer"></div><button id="chapters">分镜</button></div>
+<div id="loading" hidden>正在展开绘本…</div>
+<div class="hud controls"><div class="line"><time id="at">00:00</time><input id="bar" type="range" min="0" max="1" step=".01" aria-label="进度"><time id="end">00:00</time></div>
+<div class="line actions"><button id="prev">上一幕</button><button id="play" class="gold">播放</button><button id="next">下一幕</button>
+<button id="auto" aria-pressed="false">连播</button><div class="spacer"></div>
+<button id="cc" aria-pressed="true">字幕</button><button id="mode">竖屏</button>
+<select id="quality" aria-label="清晰度"><option value="0">自动 720p</option><option>1080</option><option>900</option><option>720</option><option>540</option><option>360</option></select>
+<button id="full">全屏</button></div></div>
+</section>
+<dialog id="dialog"><div class="titlebar"><h2 id="dialogTitle"></h2><button id="close">关闭</button></div><div id="options"></div></dialog>
+<output id="toast" role="status" hidden></output>
+</body></html>

@@ -1,0 +1,6 @@
+{
+ "title":"提灯的小树",
+ "rigs":{"树":{"parts":{"身体":{"asset":"@oak","at":[0,0],"h":1},"右上臂":{"asset":"@pine","at":[0.28,0.64],"angle":-35},"右前臂":"@pine","右手":"@bloom","道具":"@lamp"}}},
+ "scenes":[{"text":"小树举起了灯。","template":"特写","actors":[{"rig":"树","motion":"挥手"}],"silent":true,"seconds":3},
+ {"text":"看，灯亮啦！","template":"发现","actors":[{"rig":"树","ik":[{"end":"右手","target":[[0,0.5,0.55],[1,0.51,0.83]]}]}],"silent":true,"seconds":3}]
+}

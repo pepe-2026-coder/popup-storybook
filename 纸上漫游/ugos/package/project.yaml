@@ -1,0 +1,43 @@
+spec_version: "2.1"
+app_id: cn.paperwalk.docker.reader
+version: 2.1.4
+support_arch: [amd64]
+product_series: [nasync]
+is_docker_app: true
+only_admin: true
+port: 19871
+open_type: tab
+tag_types: [media]
+depend_fw_version: 1.13.0.0000
+depend_docker_version: 1.7.0.0000
+parameters:
+  - key: BOOK_FOLDER
+    type: path
+    required: true
+    multi: false
+    i18n:
+      zh-CN:
+        name: 绘本文件夹
+        description: 选择存放 .pbook 的目录，每个一级子文件夹对应一个合集。只读挂载。
+      en-US:
+        name: Books folder
+        description: Select a read-only folder of PBook collections.
+  - key: PBOOK_PIN
+    type: password
+    required: true
+    i18n:
+      zh-CN:
+        name: 书架访问码
+        description: 设置 6 至 80 位独立访问码，勿使用 NAS 密码。
+      en-US:
+        name: Bookshelf passcode
+        description: Set a dedicated 6 to 80 character passcode.
+i18n:
+  zh-CN:
+    name: 纸上漫游
+    description: 在家庭局域网浏览绘本合集，播放矢量动画、配音与字幕，支持连播和断点续读。
+    author: 纸上漫游
+  en-US:
+    name: Paperwalk
+    description: A read-only home PBook shelf with vector animation, narration and subtitles.
+    author: Paperwalk

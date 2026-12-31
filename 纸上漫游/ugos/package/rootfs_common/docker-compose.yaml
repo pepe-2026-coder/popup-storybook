@@ -1,0 +1,17 @@
+services:
+  paperwalk:
+    image: paperwalk/reader:2.1.4
+    ports:
+      - "19871:19871"
+    environment:
+      PBOOK_PIN: "${PBOOK_PIN}"
+    volumes:
+      - "${BOOK_FOLDER}:/books:ro"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=1536m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

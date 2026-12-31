@@ -1,0 +1,84 @@
+{
+  "libbrotli1": {
+    "Depends": "libc6 (>= 2.29)",
+    "Filename": "pool/main/b/brotli/libbrotli1_1.0.9-2+b6_amd64.deb",
+    "Size": "275248",
+    "SHA256": "563b4caec1aa5e876bd3355b36e7a38e1484baf5a293b48d1e8bd22db786e4d7"
+  },
+  "libbz2-1.0": {
+    "Depends": "libc6 (>= 2.4)",
+    "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-5+b1_amd64.deb",
+    "Size": "47348",
+    "SHA256": "54149da3f44b22d523b26b692033b84503d822cc5122fed606ea69cc83ca5aeb"
+  },
+  "libexpat1": {
+    "Depends": "libc6 (>= 2.36)",
+    "Filename": "pool/main/e/expat/libexpat1_2.5.0-1+deb12u2_amd64.deb",
+    "Size": "99888",
+    "SHA256": "2255e62fc22a86d2c544b8a3f516da9aee19383ad5742722ab4ce7f66a30dbc8"
+  },
+  "libfontconfig1": {
+    "Depends": "libc6 (>= 2.33), libexpat1 (>= 2.0.1), libfreetype6 (>= 2.9.1), fontconfig-config (>= 2.14.1-4)",
+    "Filename": "pool/main/f/fontconfig/libfontconfig1_2.14.1-4_amd64.deb",
+    "Size": "385664",
+    "SHA256": "16ee38d374e064f534116dc442b086ef26f9831f1c0af7e5fb4fe4512e700649"
+  },
+  "fonts-wqy-microhei": {
+    "Filename": "pool/main/f/fonts-wqy-microhei/fonts-wqy-microhei_0.2.0-beta-3.1_all.deb",
+    "Size": "1605712",
+    "SHA256": "239163df984eea5c9da3b551aee374936222cdbd67f1a1be3cdcf3d76143ad66"
+  },
+  "libfreetype6": {
+    "Depends": "libbrotli1 (>= 0.6.0), libc6 (>= 2.33), libpng16-16 (>= 1.6.2-1), zlib1g (>= 1:1.1.4)",
+    "Filename": "pool/main/f/freetype/libfreetype6_2.12.1+dfsg-5+deb12u4_amd64.deb",
+    "Size": "397736",
+    "SHA256": "8043e479f73f29992d652e3f9dfe8b17f9780c7ea6330afe379ec5f9f188ac44"
+  },
+  "gcc-12-base": {
+    "Filename": "pool/main/g/gcc-12/gcc-12-base_12.2.0-14+deb12u1_amd64.deb",
+    "Size": "37596",
+    "SHA256": "1896a2aacf4ad681ff5eacc24a5b0ca4d5d9c9b9c9e4b6de5197bc1e116ea619"
+  },
+  "libgcc-12-dev": {
+    "Depends": "gcc-12-base (= 12.2.0-14+deb12u1), libgcc-s1 (>= 12.2.0-14+deb12u1), libgomp1 (>= 12.2.0-14+deb12u1), libitm1 (>= 12.2.0-14+deb12u1), libatomic1 (>= 12.2.0-14+deb12u1), libasan8 (>= 12.2.0-14+deb12u1), liblsan0 (>= 12.2.0-14+deb12u1), libtsan2 (>= 12.2.0-14+deb12u1), libubsan1 (>= 12.2.0-14+deb12u1), libquadmath0 (>= 12.2.0-14+deb12u1)",
+    "Filename": "pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb",
+    "Size": "2437204",
+    "SHA256": "d720259380a84f2ffc6fe516eff5cbe9c8a005138e8d6a5748747ba4b3404a82"
+  },
+  "libgcc-s1": {
+    "Depends": "gcc-12-base (= 12.2.0-14+deb12u1), libc6 (>= 2.35)",
+    "Filename": "pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_amd64.deb",
+    "Size": "49856",
+    "SHA256": "3016e62cb4b7cd8038822870601f5ed131befe942774d0f745622cc77d8a88f7"
+  },
+  "libstdc++6": {
+    "Depends": "gcc-12-base (= 12.2.0-14+deb12u1), libc6 (>= 2.36), libgcc-s1 (>= 4.2)",
+    "Filename": "pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_amd64.deb",
+    "Size": "612604",
+    "SHA256": "5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d"
+  },
+  "libc6": {
+    "Depends": "libgcc-s1",
+    "Filename": "pool/main/g/glibc/libc6_2.36-9+deb12u14_amd64.deb",
+    "Size": "2759320",
+    "SHA256": "ba4f88f73dbc3ae9055f3c20f4523bfdbaf1ad13ff95e258924f77d20b4fbedf"
+  },
+  "libc6-dev": {
+    "Depends": "libc6 (= 2.36-9+deb12u14), libc-dev-bin (= 2.36-9+deb12u14), linux-libc-dev, libcrypt-dev, libnsl-dev, rpcsvc-proto",
+    "Filename": "pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_amd64.deb",
+    "Size": "1903668",
+    "SHA256": "0218fc2befcd784c1b0c6292c0a137ce89fad054efaa579ad083bee0f2c01aae"
+  },
+  "libpng16-16": {
+    "Depends": "libc6 (>= 2.29), zlib1g (>= 1:1.2.11.dfsg)",
+    "Filename": "pool/main/libp/libpng1.6/libpng16-16_1.6.39-2+deb12u5_amd64.deb",
+    "Size": "276660",
+    "SHA256": "a56d64bfaa9da12aafb83347909e62e6fd5fd251e6b34c194065911a30359978"
+  },
+  "zlib1g": {
+    "Depends": "libc6 (>= 2.14)",
+    "Filename": "pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_amd64.deb",
+    "Size": "86684",
+    "SHA256": "d7dd1d1411fedf27f5e27650a6eff20ef294077b568f4c8c5e51466dc7c08ce4"
+  }
+}

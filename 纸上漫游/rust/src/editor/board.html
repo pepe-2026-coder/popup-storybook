@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制片看板 · 纸上漫游</title>
+<style>
+:root{
+  --navy:#142e41;--ink:#20384a;--muted:#5c6d72;--line:#dedfd7;--bg:#f6f5ef;
+  --paper:#fffefa;--green:#086956;--mint:#e0f2ea;--blue:#325d80;--ice:#e8f0f6;
+  --amber:#885012;--wheat:#fff0d8;--red:#a03629;--rose:#fce9e3;--neutral:#efefea;
+  font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;color-scheme:light
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,ul{margin:0}
+svg{display:block;flex:none;width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;font-size:14px;color:inherit;border:1px solid #d0d6d3;background:var(--paper);border-radius:9px;height:39px;min-width:0;max-width:100%;padding:0 11px}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--green);color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #309384;outline-offset:3px}
+button:disabled{cursor:default;opacity:.72}
+button:active{transform:translateY(1px)}
+select{text-overflow:ellipsis}
+h1,h2,h3{line-height:1.4;letter-spacing:.01em;color:var(--navy)}
+h1{font-size:clamp(24px,2.35vw,34px);font-weight:700;overflow-wrap:anywhere}
+h2{font-size:18px}
+h3{font-size:15px}
+small,.sub,.meta{font-size:13px;color:var(--muted)}
+.wrap{width:min(1260px,94%);margin-inline:auto}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.between{justify-content:space-between}
+.wrapline{flex-wrap:wrap}
+.top{background:var(--navy);color:#fff}
+.top .wrap{min-height:68px;padding-block:12px;gap:16px}
+.brand{font-size:17px;font-weight:600;letter-spacing:.045em}
+.brand .mark{width:35px;height:35px;color:#9cd8c9;stroke-width:1.55}
+.brand b{border-left:1px solid #ffffff42;padding-left:16px;margin-left:5px;font-size:15px;font-weight:500;color:#d4e3e9}
+.sync{color:#e3edee;font-size:13px;gap:15px}
+#network{display:flex;align-items:center;gap:7px}
+#network:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#b2c2c8}
+#network.good:before{background:#7ee1b4}
+#network.lost:before{background:#ffb790}
+#updated{color:#c5d4dc}
+#refresh{background:#ffffff0c;color:white;border-color:#ffffff44;height:35px}
+#refresh:hover{background:#ffffff20}
+#rigLab{color:#ffdfa4;font-weight:700;white-space:nowrap;text-decoration:none}
+#rigLab:hover{text-decoration:underline}
+main{padding-block:26px 18px}
+.intro{gap:24px;margin-bottom:22px}
+.intro>div{flex:1;min-width:0}
+.intro .meta{margin-top:6px;overflow-wrap:anywhere}
+.switch{display:grid;gap:5px;flex:0 1 288px;color:var(--muted);font-size:13px;min-width:180px}
+.switch select{color:var(--ink);width:100%}
+.paper,.warn,.next{border:1px solid var(--line);border-radius:15px;padding:19px 21px;background:var(--paper);box-shadow:0 2px 4px #19334104}
+.warn{background:var(--rose);color:var(--red);border-color:#eac9bf;overflow-wrap:anywhere;padding-block:12px;margin-bottom:16px}
+.empty{text-align:center;padding:65px 20px}
+.empty p{margin-top:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.grid>.paper,.tasks>.paper{display:flex;flex-direction:column;gap:12px;min-width:0}
+.caption{display:flex;gap:9px;align-items:center}
+.caption svg{color:var(--green);width:20px;height:20px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:7px;font-size:12.5px;line-height:1.6;padding:3px 9px;background:var(--neutral);color:#536267;font-weight:500;white-space:nowrap}
+.ok{background:var(--mint);color:var(--green)}
+.live{background:var(--ice);color:var(--blue)}
+.hold{background:var(--wheat);color:var(--amber)}
+.issue{background:var(--rose);color:var(--red)}
+.number{display:flex;align-items:baseline;gap:8px;line-height:1.2}
+.number strong{font-size:32px;font-weight:650;color:var(--navy)}
+.number span,.number b{font-size:14px;font-weight:500;color:var(--muted)}
+.number b{margin-left:auto;color:var(--green)}
+.paper .sub{overflow-wrap:anywhere}
+.sub:empty{display:none}
+progress{display:block;width:100%;height:7px;border:0;background:#e8ece8;appearance:none;border-radius:20px;overflow:hidden;color:var(--green)}
+progress::-webkit-progress-bar{background:#e8ece8}
+progress::-webkit-progress-value{background:#168674;border-radius:20px}
+progress::-moz-progress-bar{background:#168674}
+#listenBar::-webkit-progress-value{background:#416f90}
+#listenBar::-moz-progress-bar{background:#416f90}
+#listenPct{color:var(--blue)}
+.gate{font-size:23px;line-height:1.5;font-weight:600}
+.gateNote{margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.next{display:flex;gap:13px;margin-top:15px;background:#e9f2ed;border-color:#cfded7;padding-block:15px;align-items:flex-start}
+.next.wait{background:#fbf2e3;border-color:#e8dcc5}
+.next>svg{width:22px;height:22px;color:var(--green)}
+.next.wait>svg{color:var(--amber)}
+#handoff{color:var(--navy);font-weight:600}
+#nextText{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+#blockers{list-style:none;padding:0;margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
+#blockers:empty{display:none}
+#blockers li{background:#fffcf6;color:#764e1c;font-size:13px;border:1px solid #e9dabe;padding:3px 9px;border-radius:8px;overflow-wrap:anywhere;max-width:100%}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:15px;margin-top:15px}
+.taskStats{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.taskStats strong{font-size:20px}
+.taskStats span{font-size:13px;color:var(--muted)}
+.flowNote{font-size:13px;overflow-wrap:anywhere}
+#failures{color:var(--red)}
+.sheet{padding:0;overflow:hidden;margin-top:20px}
+.sheethead{padding:17px 20px;gap:16px;flex-wrap:wrap}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.search{position:relative;display:flex;align-items:center;flex:1 1 175px;min-width:150px}
+.search svg{position:absolute;left:11px;color:var(--muted)}
+.search input{padding-left:36px;width:100%}
+#clear{border-color:transparent;color:var(--green);background:transparent;padding:0 6px}
+#clear:hover{text-decoration:underline}
+.scroller{overflow:auto;max-height:65vh;scrollbar-color:#b9c9c5 transparent}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;table-layout:fixed;font-size:14px;min-width:855px}
+th,td{padding:13px 15px;border-top:1px solid #e5e7df;vertical-align:top;overflow-wrap:anywhere}
+thead th{position:sticky;top:0;background:#f0f2ed;z-index:1;font-size:13px;font-weight:500;color:#526569}
+tbody th{font-weight:600}
+tbody tr:hover{background:#f7faf7}
+th:first-child{padding-left:20px;width:10%}
+th:nth-child(2){width:30%}
+th:nth-child(3){width:9%}
+th:nth-child(4),th:nth-child(5){width:12%}
+td:nth-child(2){white-space:pre-line}
+td:nth-child(3){color:var(--muted)}
+td.notes{font-size:13px;color:#4e636a;white-space:pre-line;padding-right:20px}
+td.notes.red{color:var(--red)}
+table.withVideo{min-width:910px}
+.withVideo th:first-child{width:9%}.withVideo th:nth-child(2){width:24%}
+.withVideo th:nth-child(3){width:8%}.withVideo th:nth-child(n+4):nth-child(-n+6){width:10%}
+.withVideo th:nth-child(8){width:90px}
+.withVideo th,.withVideo td{padding-inline:10px}
+.withVideo th:first-child{padding-left:20px}
+.openReview{color:var(--green);border-color:#b2d7ce;background:#f0f8f4;height:34px;padding:0 13px}
+.openReview:hover{background:var(--mint)}
+#clipCount{padding-left:10px;border-left:1px solid var(--line)}
+#noRows{padding:27px 16px;text-align:center;border-top:1px solid var(--line)}
+footer{padding:18px 0;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;color:var(--muted);font-size:13px}
+html:has(dialog[open]){overflow:hidden}
+#review{width:min(900px,94vw);max-width:none;max-height:94vh;max-height:94dvh;border:0;border-radius:18px;padding:0;overflow:auto;
+  background:var(--paper);color:var(--ink);box-shadow:0 20px 90px #081b2940;overscroll-behavior:contain}
+#review::backdrop{background:#0a1f32a6}
+#review header{background:var(--navy);padding:14px 22px;color:white}
+#review header h2{color:white;overflow-wrap:anywhere}
+#review header small{color:#c1d8dc;overflow-wrap:anywhere}
+#reviewClose{background:#ffffff0d;color:white;border-color:#ffffff42;padding:0;width:38px;flex:none}
+#reviewClose:hover{background:#ffffff22}
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(275px,1fr)}
+.source,.decision{display:flex;flex-direction:column;gap:13px;padding:22px;min-width:0}
+.source{background:#f2f4ef;border-right:1px solid var(--line)}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds button{height:44px;border-radius:10px;gap:8px;background:transparent}
+.kinds button[aria-pressed=true]{background:var(--paper);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);color:var(--green);font-weight:600}
+#review audio,#review video{width:100%;display:block}
+#review video{border-radius:10px;max-height:46vh;background:#102733;aspect-ratio:16/9;object-fit:contain}
+#reviewText,#lastNote,#result,#mediaInfo{white-space:pre-wrap;overflow-wrap:anywhere}
+#reviewText{font-size:16px;line-height:1.8;max-height:26vh;overflow:auto;margin-top:3px;user-select:text}
+#mediaInfo{font-size:13px;color:var(--muted)}
+#mediaInfo.problem{color:var(--red)}
+.decision label{display:grid;gap:6px;font-size:14px}
+.decision input,.decision textarea{width:100%}
+.decision textarea{resize:vertical;height:95px;padding:9px 11px}
+#lastNote{border-left:3px solid #b7d5ca;padding-left:10px;font-size:13px;color:var(--muted);max-height:16vh;overflow:auto}
+#result{font-size:13px;padding:9px 11px;border-radius:9px}
+.actions{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions button{height:43px;font-weight:600}
+#pass{background:var(--green);color:white;border-color:var(--green)}
+#pass:hover:enabled{background:#005748}
+#reject{color:var(--red);border-color:#e8b6aa}
+#reject:hover:enabled{background:var(--rose)}
+.actions button:disabled{opacity:.42}
+#review footer{padding:13px 22px;align-items:center;border-top:1px solid var(--line)}
+#review footer button{height:36px}
+#studio{padding:0;overflow:hidden;margin-bottom:17px}
+#studio header{padding:15px 20px;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#studioNav{display:flex;align-items:center;gap:4px;padding:3px;background:#f0f2ed;border-radius:10px}
+#studioNav button{padding-inline:12px;height:32px;border:0;background:none;color:var(--muted);border-radius:7px}
+#studioNav button[aria-pressed=true]{background:var(--paper);color:var(--green);box-shadow:0 1px 4px #213c4618;font-weight:600}
+#studioNotice{padding:8px 20px;font-size:14px;background:var(--mint);color:var(--green);overflow-wrap:anywhere}
+#schedule{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0;padding-block:15px;background:#f8faf6;border-bottom:1px solid var(--line)}
+#schedule>div{padding-inline:20px;min-width:0;display:grid;gap:4px;align-content:start}
+#schedule>div+div{border-left:1px solid var(--line)}
+#schedule strong{font-size:18px;color:var(--navy);font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+#schedule progress{margin-top:5px;height:5px}
+#schedule small,#schedule b{overflow-wrap:anywhere}
+#schedule b{color:var(--green);font-size:14px;font-weight:500}
+.studioFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 20px;gap:13px 26px;margin:0}
+.studioFacts>div{display:grid;grid-template-columns:5.3em 1fr;align-items:baseline;gap:8px}
+.studioFacts dt{font-size:13px;color:var(--muted)}
+.studioFacts dd{margin:0;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;max-height:20vh;overflow:auto}
+.studioFacts>.wide{grid-column:1/-1}
+#planScenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:5px 12px;max-height:25vh}
+#planScenes>div{display:flex;gap:9px;align-items:baseline;background:#f2f6f1;border-radius:5px;padding:4px 9px}
+#planScenes span{color:var(--green);font-size:12px;font-variant-numeric:tabular-nums}
+#planScenes strong{font-weight:500}
+#plan .studioFacts>div{min-width:0;grid-template-columns:5.3em minmax(0,1fr)}
+.planAction{border-top:1px solid var(--line);padding:14px 20px;background:#f1f7f4;flex-wrap:wrap;gap:12px}
+.planAction p{font-size:14px;color:#425e5a}
+.primary{background:var(--green);color:white;border-color:var(--green);font-weight:600;padding-inline:17px}
+.primary:hover:enabled{background:#005748;color:white}
+#dispatch .filters{padding:12px 20px}
+#taskMatches{margin-right:auto;min-width:8em}
+#taskSearch{flex:0 1 260px}
+.compactList{list-style:none;padding:0;max-height:clamp(190px,31vh,360px);overflow:auto;scrollbar-color:#b9c9c5 transparent;font-size:14px}
+.compactList li{border-top:1px solid #e5e7df;padding:11px 20px;display:grid;gap:12px;align-items:start;overflow-wrap:anywhere}
+.compactList li:hover{background:#f9faf6}
+.compactList li>*{min-width:0}
+#taskList li{grid-template-columns:minmax(110px,1.4fr) 74px minmax(110px,1fr) minmax(210px,4fr) 60px}
+#taskList .pill{justify-self:start}
+#taskList strong{color:var(--navy);font-size:14px}
+#taskList small{display:block;margin-top:2px}
+#taskList .details{white-space:pre-line;font-size:13px;line-height:1.6;max-height:150px;overflow:auto}
+#taskList .details b{display:block;font-weight:500;color:var(--red)}
+#taskList .details span{color:var(--muted)}
+.sendBack{color:var(--red);background:transparent;height:32px;border-color:#e3ccc6}
+.sendBack:hover{color:var(--red);background:var(--rose);border-color:#e3ccc6}
+#events li{grid-template-columns:115px minmax(110px,1fr) minmax(100px,1fr) minmax(150px,3fr)}
+#events time{color:var(--muted);font-size:13px}
+#taskEmpty,#eventsEmpty{text-align:center;padding:18px;border-top:1px solid var(--line)}
+#operation{width:min(450px,94vw);max-width:none;border-radius:16px;padding:22px;border:0;background:var(--paper);color:var(--ink);box-shadow:0 20px 90px #081b2940}
+#operation::backdrop{background:#0a1f32a6}
+#operation[open]{display:grid;gap:15px;overflow-wrap:anywhere}
+#operation label{display:grid;gap:6px;font-size:14px}
+#operation textarea{width:100%;height:100px;resize:vertical;padding:9px 11px}
+#operation p{font-size:14px;white-space:pre-line}
+#operation .warn{margin:0;padding:10px 12px}
+#operation .buttons{justify-content:flex-end}
+#operation .destructive{color:white;background:var(--red);border-color:var(--red)}
+#operation button:disabled{opacity:.55}
+@media(max-width:950px){
+  #studio header,#schedule>div,.compactList li,.studioFacts,#dispatch .filters,.planAction{padding-inline:14px}
+  #schedule strong{font-size:16px}
+  #taskList li{grid-template-columns:1fr 65px 1fr 2fr 56px;gap:8px}
+  .studioFacts{gap:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid .paper:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .gateNote{grid-column:1/-1}.gate{font-size:18px}
+  .paper:not(.sheet),.next{padding:15px}.filters{width:100%}
+  .sync{gap:10px}.brand{font-size:16px}.brand b{margin-left:0;padding-left:10px}
+}
+@media(max-width:700px){
+  #studio header{gap:9px;padding-block:12px}
+  #studioNav{width:100%;gap:1px}
+  #studioNav button{padding-inline:3px;flex:1;font-size:13px}
+  #schedule{grid-template-columns:1fr 1fr;gap:12px 0;padding-block:12px}
+  #schedule>div:first-child{grid-column:1/-1}
+  #schedule>div:nth-child(2){border-left:0}
+  #schedule>div{gap:3px}
+  .studioFacts{grid-template-columns:1fr}
+  #taskMatches{flex-basis:100%}
+  #taskSearch{flex:1 1 100%}
+  #taskList li{grid-template-columns:1fr auto auto;gap:5px 10px;align-items:center}
+  #taskList .owner{grid-column:1/-1;display:flex;align-items:baseline;gap:10px}
+  #taskList .details{grid-column:1/-1}
+  #taskList .sendBack{grid-row:1;grid-column:3}
+  #events li{grid-template-columns:auto 1fr 1fr;gap:6px 10px}
+  #events li :last-child{grid-column:1/-1}
+  .compactList{max-height:42vh}
+  .planAction button{width:100%}
+  .wrap{width:93%}.top .wrap,.intro{flex-direction:column;align-items:stretch;gap:11px}
+  .sync{justify-content:space-between}.switch{flex:auto;display:flex;align-items:center}
+  .switch select{flex:1}main{padding-top:18px}.intro{margin-bottom:14px}
+  .sheethead{padding:14px;gap:10px}.search{flex-basis:100%}.filters select{flex:1}
+  .grid>.paper{gap:9px}.number strong{font-size:27px}.number{flex-wrap:wrap;gap:5px}
+  .number b{display:none}.caption svg{width:17px;height:17px}.caption{gap:6px}
+  .scroller{max-height:none}table,table.withVideo,tbody{display:block;min-width:0}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:15px}
+  tbody th:first-child,tbody td,.withVideo tbody th:first-child,.withVideo td{padding:0;border:0;width:auto}
+  tbody th:first-child{flex:1;min-width:60px}
+  tbody td:nth-child(2){order:1;flex-basis:100%;font-size:15px}
+  tbody td:nth-child(3){font-size:13px}
+  tbody td.notes{order:2;flex-basis:100%;padding:0}
+  tbody td.notes:empty{display:none}
+  td.listen:before,td.clip:before{font-size:12px;color:var(--muted);margin-right:4px}
+  td.listen:before{content:"听审"}td.clip:before{content:"视频"}
+  #clipCount{flex-basis:100%;border:0;padding-left:0}
+  .workspace{display:block}
+  .source,.decision{padding:15px;gap:10px}
+  .source{border-right:0;border-bottom:1px solid var(--line)}
+  #review header,#review footer{padding:12px 15px}
+  .decision textarea{height:72px}
+  #reviewText{max-height:16vh;font-size:15px}
+  .kinds button{gap:5px;padding-inline:4px}.kinds svg{display:none}
+  #review footer{gap:6px}#review footer button{padding-inline:8px}
+}
+</style>
+<script src="./board.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap row between">
+    <div class="brand row">
+      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="m3 13 29-7-10 22-6-9-13-6Zm13 6 16-13M16 19l-1 7 4-3"/><path d="M3 28q4 4 8 1m5 1q3 1 5 0m5-1q4 3 7-1"/></svg>
+      纸上漫游 <b>制片看板</b>
+    </div>
+    <div class="row sync">
+      <span id="network" role="status">正在连接</span>
+      <span id="updated">等待首次更新</span>
+      <a id="rigLab" target="_blank" rel="noopener">骨骼审查 ↗</a>
+      <button id="refresh" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.7M20 4v7h-7"/></svg>刷新</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="offline" class="warn" role="alert" hidden></div>
+  <div class="row between intro">
+    <div><h1 id="title">正在读取工程</h1><p id="meta" class="meta"></p></div>
+    <label class="switch">切换工程<select id="project" disabled><option>加载中</option></select></label>
+  </div>
+  <div id="error" class="warn" role="alert" hidden></div>
+  <section id="studio" class="paper" aria-labelledby="studioTitle" hidden>
+    <header class="row between">
+      <div class="row wrapline"><h2 id="studioTitle" class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v10H3ZM3 10 2 6l18-4 1 4-18 4Zm4-5 4 3m3-5 4 3M7 15h10"/></svg>剧组制片</h2><span class="pill" id="studioStatus"></span><small id="studioVersion"></small></div>
+      <nav id="studioNav" aria-label="制片视图" hidden>
+        <button type="button" id="tabDispatch" aria-controls="dispatch">任务分工</button>
+        <button type="button" id="tabUsage" aria-controls="usage">用量估时</button>
+        <button type="button" id="tabHistory" aria-controls="history">工作记录</button>
+        <button type="button" id="tabPlan" aria-controls="plan">方案</button>
+      </nav>
+    </header>
+    <p id="studioNotice" role="status" hidden></p>
+    <div id="schedule" hidden>
+      <div>
+        <div class="row between"><strong id="taskCount"></strong><b id="taskPercent"></b></div>
+        <small id="taskStats"></small>
+        <progress id="taskBar" aria-label="全组任务进度" value="0" max="100"></progress>
+      </div>
+      <div><strong id="estimate"></strong><small id="estimateNote"></small></div>
+      <div><strong id="wallTime"></strong><small id="workTime"></small></div>
+    </div>
+    <div id="plan" hidden>
+      <dl class="studioFacts">
+        <div><dt>片名</dt><dd id="planTitle"></dd></div>
+        <div><dt>受众</dt><dd id="planAudience"></dd></div>
+        <div><dt>规格</dt><dd id="planFormat"></dd></div>
+        <div><dt>交付</dt><dd id="planDelivery"></dd></div>
+        <div class="wide"><dt>故事</dt><dd id="planStory"></dd></div>
+        <div><dt>美术风格</dt><dd id="planStyle"></dd></div>
+        <div><dt>声音</dt><dd id="planVoice"></dd></div>
+        <div class="wide"><dt>审核安排</dt><dd id="planReview"></dd></div>
+        <div class="wide"><dt>分幕</dt><dd id="planScenes"></dd></div>
+        <div class="wide"><dt>剧组成员</dt><dd id="planTeam"></dd></div>
+        <div class="wide" id="baseline" hidden><dt>工时基准</dt><dd id="planEstimates"></dd></div>
+      </dl>
+      <div id="planAction" class="row between planAction" hidden>
+        <p>确认后生成任务分工。导演会在制作会话中安排各组开工，录音、审核和发布分别进行。</p>
+        <button class="primary" id="confirmPlan" type="button" aria-haspopup="dialog">确认方案并开工</button>
+      </div>
+    </div>
+    <div id="dispatch" hidden>
+      <div class="filters">
+        <small id="taskMatches"></small>
+        <input type="search" id="taskSearch" aria-label="搜索幕号、负责人、断点或原因" placeholder="搜索幕号、负责人、断点或原因">
+        <select id="byRole" aria-label="按工种筛选"><option value="">全部工种</option></select>
+        <select id="byTask" aria-label="按任务进度筛选"><option value="">全部任务</option></select>
+      </div>
+      <ul id="taskList" class="compactList" tabindex="0" aria-label="任务分工和交接"></ul>
+      <p id="taskEmpty" class="sub" hidden>没有符合筛选条件的任务。</p>
+    </div>
+    <div id="usage" hidden>
+      <dl class="studioFacts">
+        <div><dt>累计工时</dt><dd id="workTotal"></dd></div>
+        <div><dt>返工</dt><dd id="reworkTotal"></dd></div>
+        <div><dt>输入词元</dt><dd id="inputTokens"></dd></div>
+        <div><dt>输出词元</dt><dd id="outputTokens"></dd></div>
+        <div class="wide"><dt>用量记录</dt><dd id="tokenNote"></dd></div>
+        <div><dt>显卡负载</dt><dd id="gpuLoad"></dd></div>
+        <div><dt>显存峰值</dt><dd id="gpuMemory"></dd></div>
+        <div><dt>引擎用时</dt><dd id="engineTime"></dd></div>
+        <div><dt>显卡采样</dt><dd id="gpuSamples"></dd></div>
+        <div class="wide"><dt>估时依据</dt><dd id="forecastBasis"></dd></div>
+        <div class="wide"><dt>关键路径</dt><dd id="criticalPath"></dd></div>
+        <div class="wide"><dt>待估任务</dt><dd id="unestimated"></dd></div>
+      </dl>
+    </div>
+    <div id="history" hidden>
+      <ol id="events" class="compactList" tabindex="0" aria-label="工作记录，最新在前"></ol>
+      <p id="eventsEmpty" class="sub" hidden>暂无工作记录。</p>
+    </div>
+  </section>
+  <section class="paper empty" id="empty" hidden><h2 id="emptyTitle">暂无工程</h2><p id="emptyText" class="sub">在编辑器中创建工程或发起录音后，这里会自动更新。</p></section>
+  <div id="overview" hidden>
+    <div class="grid">
+      <section class="paper">
+        <h3 class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></svg><span id="voiceLabel">声音就绪</span></h3>
+        <div class="number"><strong id="voiceN">—</strong><span id="voiceBase"></span><b id="voicePct"></b></div>
+        <progress id="voiceBar" aria-label="声音就绪" value="0" max="100"></progress>
+        <p id="voiceText" class="sub"></p>
+      </section>
+      <section class="paper">
+        <h3 class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>听审通过</h3>
+        <div class="number"><strong id="listenN">—</strong><span id="listenBase"></span><b id="listenPct"></b></div>
+        <progress id="listenBar" aria-label="听审通过" value="0" max="100"></progress>
+        <p id="listenText" class="sub"></p>
+      </section>
+      <section class="paper">
+        <h3 class="caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="m4 18 5-4 3 2 4-6 6 7"/></svg>静态准备检查</h3>
+        <div id="gate" class="gate">—</div>
+        <p id="gateNote" class="sub gateNote">签收范围为图集、姿势和绑定，动画仍需单独验收。</p>
+      </section>
+    </div>
+    <section id="next" class="next">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8m-4-4 4 4-4 4"/></svg>
+      <div><h3 id="handoff">下一步</h3><ul id="blockers"></ul><p id="nextText"></p></div>
+    </section>
+  </div>
+  <section class="tasks" id="tasks" hidden>
+    <article class="paper" id="job" hidden>
+      <div class="row between"><h3>最近录音批次</h3><span id="jobPhase" class="pill"></span></div>
+      <div class="taskStats"><strong id="jobCount"></strong><span id="jobStats"></span></div>
+      <progress id="jobBar" aria-label="录音批次进度" value="0" max="100"></progress>
+      <p id="active" class="flowNote"></p><p id="jobInfo" class="sub"></p><p id="failures" class="flowNote"></p>
+    </article>
+    <article class="paper" id="video" hidden>
+      <div class="row between"><h3>视频导出</h3><span id="videoPhase" class="pill"></span></div>
+      <div class="taskStats"><strong id="videoCount"></strong><span id="videoStats"></span></div>
+      <progress id="videoBar" aria-label="视频画幅进度" value="0" max="100"></progress>
+      <p id="videoInfo" class="sub"></p>
+    </article>
+  </section>
+  <section id="sheet" class="paper sheet" hidden>
+    <div class="row between sheethead">
+      <div class="row wrapline"><h2>分幕明细</h2><small id="matches"></small><small id="clipCount" hidden></small></div>
+      <div class="filters">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="搜索幕号、台词或意见" placeholder="搜索幕号、台词或意见"></label>
+        <select id="byVoice" aria-label="按录音状态筛选"><option value="">全部声音</option></select>
+        <select id="byListen" aria-label="按听审状态筛选"><option value="">全部听审</option></select>
+        <select id="byVideo" aria-label="按视频状态筛选" hidden><option value="">全部视频</option></select>
+        <button id="clear" type="button">清除筛选</button>
+      </div>
+    </div>
+    <div class="scroller" id="scroll" tabindex="0" role="region" aria-label="分幕明细">
+      <table id="sceneTable"><thead><tr><th scope="col">幕号</th><th scope="col">台词</th><th scope="col">音长</th><th scope="col">声音</th><th scope="col">听审</th><th id="clipColumn" scope="col" hidden>视频</th><th scope="col">审核意见与问题</th><th id="reviewColumn" scope="col" hidden>人工审核</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="sub" id="noRows" hidden>没有符合筛选条件的幕。</p>
+    </div>
+  </section>
+  <footer><span id="mode">本机只读 · 每 3 秒自动刷新</span><span>录音就绪后仍需实听。旧作缺少听审记录，不代表音质有问题。</span></footer>
+</main>
+<dialog id="operation" aria-labelledby="operationTitle">
+  <h2 id="operationTitle"></h2>
+  <p id="operationContext"></p>
+  <label id="returnField" hidden>退回原因<textarea id="returnNote" required placeholder="写明本次需要返工的问题和要求"></textarea></label>
+  <p id="operationError" class="warn" role="alert" hidden></p>
+  <div class="row buttons">
+    <button id="cancelOperation" type="button" autofocus>取消</button>
+    <button id="submitOperation" class="primary" type="button">确认开工</button>
+  </div>
+</dialog>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <header class="row between">
+    <div><h2 id="reviewTitle">逐幕审核</h2><small id="reviewProject"></small></div>
+    <button id="reviewClose" type="button" aria-label="关闭审核" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  </header>
+  <div class="workspace">
+    <section class="source">
+      <div class="kinds" role="group" aria-label="审核内容">
+        <button id="pickAudio" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-16v12m4-9v6"/></svg>录音<span class="pill" id="audioBadge"></span></button>
+        <button id="pickVideo" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>视频<span class="pill" id="clipBadge"></span></button>
+      </div>
+      <audio id="rawAudio" controls preload="metadata" aria-label="分幕原声" hidden></audio>
+      <video id="reviewVideo" controls playsinline preload="metadata" aria-label="分幕视频" hidden></video>
+      <p id="mediaInfo" role="status"></p>
+      <div><h3>本幕台词</h3><p id="reviewText"></p></div>
+    </section>
+    <section class="decision">
+      <h3 id="decisionTitle">录音审核</h3>
+      <p id="lastNote" hidden></p>
+      <label>审核人昵称<input id="reviewer" value="人工审核员" autocomplete="off" required></label>
+      <label><span>审核意见 <small>通过可留空，驳回请写明原因</small></span>
+        <textarea id="reviewNote" placeholder="说明具体位置、问题和修改建议"></textarea>
+      </label>
+      <p id="result" role="status" hidden></p>
+      <div class="actions">
+        <button id="reject" type="button" disabled>驳回录音</button>
+        <button id="pass" type="button" disabled>通过录音</button>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <button id="reviewReload" type="button">重新载入本幕</button>
+    <div class="row"><button id="previousScene" type="button">上一幕</button><button id="nextScene" type="button">下一幕</button></div>
+  </footer>
+</dialog>
+</body>
+</html>

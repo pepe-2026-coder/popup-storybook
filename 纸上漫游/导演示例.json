@@ -1,0 +1,12 @@
+{
+  "project": "晚风送信",
+  "title": "晚风送信",
+  "voice": "Vivian",
+  "align": true,
+  "fadeOut": 0.9,
+  "scenes": [
+    {"id":"s1","text":"晚风送来一声轻轻的铃响。","template":"出发","actors":["@idle"],"fx":[["@bell",0.45,-31]]},
+    {"id":"s2","text":["是谁在找我呀？","原来是小羊！"],"template":"双人","turn":true,"actors":[{"asset":"@idle","action":"点头","swap":[[0.56,"@laugh"]]},{"asset":"@lamb","action":"跳跃","height":0.95}]},
+    {"id":"s3","text":"我们一起回家吧。","template":"晚安","actors":["@hug"],"tail":1.2}
+  ]
+}

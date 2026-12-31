@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>绘本播放器 · 立体绘本</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><img src="mark.svg" alt="">绘本播放器</div><span class="divider"></span><button id="library" title="我的书架" data-icon="books">我的书架</button><div class="space"></div>
+<button id="open" data-icon="folder">打开绘本</button><input type="file" id="file" hidden accept=".pbook"><button class="primary" id="export" data-icon="export" title="导出" disabled><span id="exportLabel">导出</span></button></header>
+<main><section id="display">
+<div class="topline"><div class="tabs"><button id="wide" data-icon="wide">横屏绘本</button><button id="tall" data-icon="tall">竖屏探险</button></div><span class="space"></span><span id="sceneLabel"></span><button id="posters" data-icon="crop" disabled>封面预览</button></div>
+<div id="deck">
+<div id="screen"><canvas id="canvas" width="1920" height="1080" aria-label="绘本画面"></canvas>
+<button id="middle" data-icon="play" title="播放或暂停" aria-label="播放或暂停"></button><div id="loading"><i></i><span id="loadText">正在展开绘本…</span></div></div>
+<div class="controls">
+<div class="track"><input type="range" id="bar" min="0" max="1" step=".01" value="0" aria-label="播放进度"><div id="marks"></div></div>
+<div class="buttons">
+<button id="prev" title="上一幕" data-icon="prev"></button><button id="play" title="播放 / 暂停（空格）" data-icon="play"></button><button id="next" title="下一幕" data-icon="next"></button>
+<div class="time"><span id="cur">00:00</span><em>/</em><span id="end">00:00</span></div>
+<div class="space"></div>
+<button id="sound" data-icon="sound" title="静音"></button><input id="volume" type="range" min="0" max="1" step=".01" value="1" aria-label="音量">
+<select id="quality" title="播放清晰度，自动模式优先 1080p" aria-label="播放清晰度"><option value="0">自动 1080p</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="900">900p</option><option value="720">720p</option></select>
+<button id="speed" title="播放速度">1.0×</button><button id="cc" data-icon="cc" title="字幕" class="on"></button><button id="full" title="全屏" data-icon="full"></button></div>
+</div></div>
+<audio id="audio" preload="auto"></audio></section>
+<aside><div class="intro"><span class="stamp">P B O O K</span><h1 id="title">绘本播放器</h1><div class="byline"><span data-icon="mic" id="voice"></span><b>·</b><span id="length"></span></div></div>
+<div class="chapterHead">分镜目录 <span id="total"></span></div><nav id="list"></nav></aside>
+</main>
+<dialog id="shelf"><div class="head"><h2>我的书架</h2><button data-close data-icon="close" title="关闭"></button></div><div id="grid"></div><div class="foot"><span>拖入 .pbook 文件即可加入书架</span><button id="add" data-icon="add">添加绘本</button></div></dialog>
+<dialog id="exportDialog" aria-labelledby="exportHeading">
+ <div class="head"><h2 id="exportHeading">导出绘本</h2><button type="button" data-close data-icon="close" title="关闭"></button></div>
+ <div id="exportTitle"></div>
+ <form id="exportForm">
+  <div class="tabs" id="formats">
+   <button type="button" class="active" id="asVideo" aria-pressed="true">视频 MP4</button>
+   <button type="button" id="asBook" aria-pressed="false">书包 PBook</button>
+  </div>
+  <section id="videoOptions">
+   <fieldset class="modes">
+    <legend>画幅</legend>
+    <label><input type="radio" name="view" value="wide" checked><span data-icon="wide">横屏</span></label>
+    <label><input type="radio" name="view" value="tall"><span data-icon="tall">竖屏</span></label>
+    <label><input type="radio" name="view" value="both"><span data-icon="both">横竖两版</span></label>
+   </fieldset>
+   <div class="line">
+    <label>清晰度<select id="exportSize"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select></label>
+    <label class="check"><input id="exportCC" type="checkbox" checked>显示字幕</label>
+   </div>
+   <label>视频编码<select id="exportEncoder"><option value="auto" selected>H.264 · 自动优先使用显卡</option><option value="nvenc">H.264 · NVIDIA NVENC</option><option value="hevc">HEVC · NVIDIA NVENC 直出</option><option value="qsv">H.264 · Intel Quick Sync</option><option value="cpu">H.264 · CPU x264</option></select></label>
+   <p class="exportHint" id="exportSpec"></p>
+  </section>
+  <p class="exportHint" id="bookHint" hidden>另存完整的 .pbook 文件，保留原有画面、声音和分镜。</p>
+  <p class="exportHint">文件保存在「书架」旁的「导出」文件夹，同名自动编号。</p>
+  <div class="foot"><button type="button" data-close>取消</button><button id="startExport" class="primary" data-icon="export">开始导出</button></div>
+ </form>
+ <section id="job" hidden>
+  <div class="exportStatus"><strong id="exportPhase" role="status"></strong><span id="exportPercent"></span></div>
+  <progress id="exportProgress" max="100"></progress>
+  <p id="exportDetails" class="exportHint"></p>
+  <div class="foot">
+   <button type="button" id="stopExport">取消导出</button>
+   <button type="button" id="newExport" hidden>返回设置</button>
+   <button type="button" id="hideExport" data-close>后台导出</button>
+   <button type="button" id="showExport" class="primary" data-icon="folder" hidden>打开文件夹</button>
+  </div>
+ </section>
+ <div role="alert" id="exportError" hidden></div>
+</dialog>
+<dialog id="posterDialog" aria-labelledby="posterTitle">
+<div class="head"><h2 id="posterTitle">首帧封面</h2><button data-close data-icon="close" title="关闭"></button></div>
+<div class="posterTools"><div class="tabs"><button id="pTall" data-icon="tall">竖屏原片</button><button id="pWide" data-icon="wide">横屏原片</button></div><label><input type="checkbox" id="guides"> 标题安全区</label></div>
+<div id="posterPair">
+<figure><figcaption>3:4</figcaption><div class="sampleFrame" id="sample34"><img alt="3 比 4 居中裁切"><span></span><time></time></div></figure>
+<figure><figcaption>4:3</figcaption><div class="sampleFrame" id="sample43"><img alt="4 比 3 居中裁切"><span></span><time></time></div></figure>
+</div>
+<div id="posterNote" role="status"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script></body></html>

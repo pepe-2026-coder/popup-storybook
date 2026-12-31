@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矢量画室 · 纸上漫游</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+      <rect width="34" height="34" rx="10" fill="#305be1"/>
+      <path fill="#fff" d="M6 9Q12 9 16 13V27Q12 23 6 23ZM18 13Q23 9 28 9V23Q22 23 18 27Z"/>
+      <path fill="#ffca61" d="M17 3Q17.5 7.5 22 8Q17.5 8.5 17 13Q16.5 8.5 12 8Q16.5 7.5 17 3"/>
+    </svg>
+    <div>矢量画室<small>纸上漫游</small></div>
+  </div>
+  <div class="row files">
+    <button id="new" data-icon="plus">新建</button>
+    <button id="open" data-icon="folder">打开</button>
+  </div>
+  <div class="name"><input id="title" aria-label="画稿名" maxlength="60" value="星星鲸"><span id="state">示例画稿</span></div>
+  <div class="row files">
+    <button id="save" data-icon="save" title="保存新版本 Ctrl+S">保存</button>
+    <button id="export" data-icon="down">导出</button>
+    <button id="register" class="primary" data-icon="box">登记素材</button>
+  </div>
+</header>
+<main>
+  <nav id="tools" aria-label="绘图工具"></nav>
+  <section class="workspace">
+    <div class="bar row">
+      <button id="undo" data-icon="undo" title="撤销 Ctrl+Z"></button>
+      <button id="redo" data-icon="redo" title="重做 Ctrl+Shift+Z"></button>
+      <i></i>
+      <button id="copy" data-icon="copy" title="复制选中图形 Ctrl+D"></button>
+      <button id="delete" data-icon="trash" title="删除选中图形 Delete"></button>
+      <button id="up" data-icon="up" title="上移一层 ]"></button>
+      <button id="lower" data-icon="lower" title="下移一层 ["></button>
+      <span class="spacer"></span>
+      <button id="paper" data-icon="grid" title="切换透明底预览"></button>
+      <i></i>
+      <button id="minus" data-icon="minus" title="缩小"></button>
+      <button id="zoom" title="适合窗口">100%</button>
+      <button id="plus" data-icon="plus" title="放大"></button>
+      <button id="fit" data-icon="fit" title="适合窗口 0"></button>
+    </div>
+    <div id="desk">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="绘图区域">
+        <defs><clipPath id="page"><rect id="clip"/></clipPath>
+          <filter id="fibres" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".52 .65" numOctaves="3" seed="8" result="noise"/>
+            <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+            <feComposite in="SourceGraphic" in2="mono" operator="arithmetic" k2="1" k3=".22" k4="-.055" result="tinted"/>
+            <feComposite in="tinted" in2="SourceGraphic" operator="in"/>
+          </filter>
+        </defs>
+        <g id="camera">
+          <rect id="sheet" fill="#fff"/>
+          <g clip-path="url(#page)"><g id="art"></g></g>
+          <g id="overlay"></g>
+        </g>
+      </svg>
+      <div id="penbar" class="row" hidden>
+        <button id="closePath">闭合</button><button id="endPath" class="primary">完成</button><button id="discard">取消</button>
+      </div>
+      <div id="notice" role="status" hidden></div>
+    </div>
+    <footer><span id="hint"></span><span id="size"></span></footer>
+  </section>
+  <aside>
+    <section class="properties">
+      <h2>外观 <span id="selection"></span></h2>
+      <div class="row paints">
+        <label>填充 <input id="fill" type="color" aria-label="填充颜色"></label>
+        <button class="none" id="noFill" title="无填充"></button>
+        <i></i>
+        <label>描边 <input id="stroke" type="color" aria-label="描边颜色"></label>
+        <button class="none" id="noStroke" title="无描边"></button>
+        <input type="number" aria-label="描边宽度" id="sw" min="0" max="256" step="1" value="4">
+      </div>
+      <div class="row" id="palette" aria-label="填充色板"></div>
+      <label class="row"><input type="checkbox" id="fibresOn">纸纤维质感</label>
+    </section>
+    <section class="properties">
+      <h2>布尔运算 <span id="boolNote">Shift 多选闭合图形</span></h2>
+      <div id="ops" class="row">
+        <button data-op="union" title="合并所有选中轮廓">合并</button>
+        <button data-op="difference" title="从最底层减去上层">减去</button>
+        <button data-op="intersect" title="保留重叠部分">相交</button>
+        <button data-op="xor" title="排除重叠部分">排除</button>
+      </div>
+    </section>
+    <h2 class="layersTitle">图层 <span id="count"></span></h2>
+    <div id="layers"></div>
+    <div class="bottom row"><button id="rename" data-icon="edit">重命名</button><button id="help" data-icon="help">操作指南</button></div>
+  </aside>
+</main>
+<dialog id="modal">
+  <h1 id="heading"></h1>
+  <button id="cancel" data-icon="close" title="关闭"></button>
+  <form id="options"></form>
+</dialog>
+<input type="file" id="import" accept=".json,application/json" hidden>
+</body>
+</html>

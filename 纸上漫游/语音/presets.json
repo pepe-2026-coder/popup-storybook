@@ -1,0 +1,23 @@
+{
+  "default": "vivian",
+  "items": {
+    "vivian": {
+      "id": "vivian",
+      "voice": "vivian",
+      "name": "温柔妈妈",
+      "style": "用标准普通话，像妈妈在床边轻声给孩子讲故事，语气温柔亲切，语速稍慢，自然连贯。"
+    },
+    "uncle_fu": {
+      "id": "uncle_fu",
+      "voice": "uncle_fu",
+      "name": "傅叔叔",
+      "style": "用自然流畅的标准普通话，像一位温厚有亲和力的男主持人在向朋友介绍自己的作品，音色温暖沉稳，语速适中，吐字清楚。"
+    },
+    "serena": {
+      "id": "serena",
+      "voice": "serena",
+      "name": "小晴",
+      "style": "用标准普通话自然地讲述，清晰明快，语气亲切，有微笑感。"
+    }
+  }
+}

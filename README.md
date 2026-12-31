@@ -1,78 +1,93 @@
-# 绘本小导演 · Popup Storybook
+# 纸上漫游 · 绘本小导演
 
-用一个故事做一本可以播放的立体绘本，再从同一份分镜导出横屏和竖屏视频。横屏在摊开的书页上演故事，竖屏让镜头沿路线向前走。
+把短分镜、纸偶和声音做成能在公共播放器里翻阅的 `.pbook` 绘本。Rust 编辑器负责管理工程、编排矢量和骨骼动作、制作校样与生成书包。Agent 通过命令行或 MCP 调用同一套编辑器。
 
-![《留一盏灯》横屏首帧](docs/cover.jpg)
+**工具和配套技能在同一个仓库里。** [纸上漫游/](纸上漫游/) 是工具源码，[popup-storybook/](popup-storybook/SKILL.md) 是给 Agent 的操作指南、命令入口和审核流程。只下载技能无法制书。克隆一次即可取得两者，不需要另找技能包。
 
-仓库包含 [Codex Skill](popup-storybook/SKILL.md)、[PBook 创作工具](绘本小导演/使用说明.md)、[本地播放器](绘本小导演/绘本制作器/界面) 和[示例分镜](绘本小导演/示例分镜.json)。可直接运行 CLI，也可让 Agent 通过 Skill 或 MCP 制书。
+**绘本工具 2.2.0 使用 Rust 实现。**旧版 Python 制书引擎已弃用。请使用本分支的 Rust 源码和配套技能。
 
-## 先做一本示例书
+## 给 Agent 的安装说明
 
-使用 Windows、Python 3.12 x64 和中文字体。以下命令在仓库根目录的 PowerShell 中运行。示例《留一盏灯》使用随仓库提供的纸件、字幕、羊铃和翻页声，无需模型权重或云端密钥。
+以下命令在 **Windows x64 的 PowerShell 7** 中执行。先安装 Git、通过 rustup 管理的稳定版 Rust MSVC 工具链，以及 Visual Studio Build Tools 的「使用 C++ 的桌面开发」工作负载和 Windows SDK。首次构建需要访问 Rust 组件、Cargo 依赖和 Skia 预编译库。
 
-```powershell
-Set-Location .\绘本小导演
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\引擎\requirements.txt
-.\pbook.cmd build .\示例分镜.json
-.\pbook.cmd play 留一盏灯
-```
-
-关闭播放器后，在同一目录导出两版视频。首次试用可将短边改为 540。
+### 1. 获取源码并构建
 
 ```powershell
-.\pbook.cmd check .\书架\留一盏灯.pbook
-.\pbook.cmd export 留一盏灯 --mode both --short 1080
+git clone https://github.com/pepe-2026-coder/popup-storybook.git
+Set-Location .\popup-storybook
+rustup target add wasm32-unknown-unknown
+.\build.ps1
 ```
 
-- **书架** 保存独立的 `.pbook` 文件，包含时间轴、所用素材、音轨、缩略图和校验清单。
-- **导出** 保存 MP4、字幕、分镜稿，以及带首镜标题的成片在 3:4 和 4:3 下的封面裁切图。播放器的「封面预览」可显示标题安全区。
-- **工程** 保存草稿和历史版本。**素材** 用于登记和复用纸件，也可放入自己的图片和 WAV 文件。运行时生成的私人数据默认由 Git 忽略。
+已经下载源码的 Agent 从仓库根目录执行最后两行。[构建脚本](build.ps1) 先从源码编译浏览器用的 WebAssembly 解码器，再编译嵌入它的编辑器、播放器和解码工具。程序位于 `纸上漫游/rust/target/release/`，启动脚本会自动查找。更新时在同一目录运行 `git pull --ff-only`，再运行 `.\build.ps1`。
 
-## 安装 Skill
+### 2. 验证工具和技能能互相找到
 
-保留这份仓库。在仓库根目录用 PowerShell 执行下面的命令，将 Skill 和工具目录关联。若同名 Skill 已存在，请先备份并自行合并，避免覆盖现有设置。
+在仓库根目录打开 [SKILL.md](popup-storybook/SKILL.md)，再通过技能入口执行以下命令。此步骤无需语音模型、FFmpeg 或现成书包。
 
 ```powershell
-$target = Join-Path $HOME '.codex\skills\popup-storybook'
-if (Test-Path -LiteralPath $target) { throw '同名 Skill 已存在' }
-New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
-Copy-Item -LiteralPath '.\popup-storybook' -Destination $target -Recurse
-(Resolve-Path '.\绘本小导演').Path | Set-Content -Encoding UTF8 -LiteralPath (Join-Path $target '.pbook-home')
+$pb = '.\popup-storybook\scripts\pbook.ps1'
+& $pb projects
+& $pb find 灯笼 --view ids --limit 5
+& $pb help studio
+& $pb prepare .\纸上漫游\骨骼示例.json
 ```
 
-在新的 Codex 会话中试试这句指令。
+新目录的项目列表可以是 `[]`。素材检索应包含 `@lamp`。最后一条命令用静音示例《提灯的小树》生成检查图。返回 `state: inspect` 表示等待复核。打开返回的 `path`，查看 `assets.jpg` 和全部 `poses-*.jpg`。**安装验证到此结束，不能自动执行 `accept`。**
 
-> 用 $popup-storybook 把《留一盏灯》改写成四幕新故事。复用山谷里的牧童、小羊和提灯，用字幕讲述，横屏翻书，竖屏沿山路前进。先检查两种首帧裁切，再导出双版视频。
+### 3. 让 Agent 在其他目录调用
 
-## 选择工作方式
-
-| 目的 | 在「绘本小导演」目录下操作 |
-| --- | --- |
-| 搜索角色和道具 | `.\pbook.cmd find 小羊` |
-| 本地讲述和音色管理 | `.\pbook.cmd voices`，详见[配音与视频剪辑](绘本小导演/音色与剪辑.md) |
-| 剪辑本地视频和录屏 | `.\pbook.cmd cut .\剪辑.json --preview` |
-| 连接 MCP 客户端 | `.\pbook.cmd mcp-config`，配置方法见[使用说明](绘本小导演/使用说明.md#MCP-接入) |
-| 自定义镜头 | [工程格式](popup-storybook/references/format.md) · [竖屏路线](popup-storybook/references/trail.md) |
-
-## 可选依赖
-
-- **合成新旁白** 需要另外安装本地语音模型。已有配音的 PBook 可直接播放。使用下面的命令准备 Qwen3-TTS 预设和 ONNX CPU 权重，首次下载约 1.74 GB。模型由原发布者提供，脚本按固定版本下载并校验。可用 `STORYBOOK_VOICE_HOME` 指定缓存目录。详见[语音配置](popup-storybook/references/vivian.md)。
-- **图像生成与原创配乐** 由使用者的 Agent 环境提供。也可以导入已有的合法素材。
-- **GPU 加速** 默认关闭。在支持 OpenGL 的环境中可额外安装 `glcontext`，再设置 `$env:PBOOK_GPU = '1'`。远程桌面或无显示器环境建议使用默认 CPU 模式。
+能读取仓库文件的 Agent 可直接遵循 [SKILL.md](popup-storybook/SKILL.md)，用上面的脚本绝对路径调用。要让 Codex 在其他工作区也能发现技能，可在仓库根目录执行以下首次安装命令。它只复制配套技能，使用本机的 `.pbook-home` 文件指向这份工具源码。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install onnxruntime tokenizers
-.\.venv\Scripts\python.exe .\引擎\voice_model.py --fetch
+$homeDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$skills = Join-Path $homeDir 'skills'
+$dest = Join-Path $skills 'popup-storybook'
+if (Test-Path -LiteralPath $dest) { throw "已有同名技能，请先检查并保留本地配置 $dest" }
+New-Item -ItemType Directory -Force -Path $skills | Out-Null
+Copy-Item -LiteralPath '.\popup-storybook' -Destination $dest -Recurse -ErrorAction Stop
+$app = (Resolve-Path -LiteralPath '.\纸上漫游').Path
+Set-Content -LiteralPath (Join-Path $dest '.pbook-home') -Value $app -Encoding utf8NoBOM
+& (Join-Path $dest 'scripts\pbook.ps1') help
 ```
 
-将示例另存为新工程，给 `project` 和 `title` 换名，去掉每幕中的 `silent`、`seconds` 和 `timing`，并在顶层添加 `"voice": "vivian"`，即可按新录音重排时间。还可使用 `uncle_fu` 和 `serena`。
+最后一行应返回编辑器版本和命令列表。重新打开 Codex 会话后，用 `$popup-storybook` 指定技能。更新工具后，也要从仓库同步技能的 `SKILL.md`、`agents/`、`references/` 和 `scripts/`，保留本机的 `.pbook-home`。仓库搬家后更新该文件。
 
-## 本地验证
+若设置了 `PBOOK_HOME`，它优先于 `.pbook-home`。该变量应指向含 `pbook.ps1` 的 **纸上漫游** 目录。发现项目或素材与预期不符时，先检查它是否指向另一套工具。
 
-构建示例后在「绘本小导演」目录执行。仅导入可信来源的工程与媒体。发布自己的作品前，请检查素材授权和分镜中是否包含私人信息。
+### 可选的 MCP 接入
+
+在仓库根目录运行 `& .\popup-storybook\scripts\pbook.ps1 mcp-config`。将输出中的 `mcpServers.pbook` 配置合并到支持 stdio 的 MCP 客户端，保留已有服务。输出包含本机编辑器的绝对路径和参数 `mcp`。移动仓库后重新生成配置。使用 MCP 时同样遵循配套技能的审核流程。
+
+## 让 Agent 制作第一本绘本
+
+可以直接把这段话交给已安装技能的 Agent。
+
+> 用 $popup-storybook 为 3 至 5 岁孩子策划一本 1 分钟的双版绘本《晚风送信》。先查项目和素材，给出分幕提案，等我确认后再制作。只交付 PBook 和公共播放器入口。
+
+1. **确认提案。** 先查 `projects`、`find` 和 `help studio`。按[制片计划](popup-storybook/references/studio.md)登记故事、画幅、分工和交付规格，等用户确认。续作先用 `studio show 工程名`。
+2. **起稿和试摆。** 用 `example --out 新稿.json` 或 `rig example --out 新稿.json` 起稿，新稿加 `"reviewRequired": true`。按[准备检查](popup-storybook/references/preflight.md)逐集检查图集、横竖构图、关节方向、动作规律、道具接触与遮挡。发现异常先修复再检查，只有实际看过的 Agent 才能用本次编号和具体说明签收。
+3. **配音与审核。** 定稿段可用 `record` 或导入录音。按[剧组分工与逐段听审](popup-storybook/references/crew.md)由独立审核员完整实听。Agent 听不了音频时，用 `board 新稿.json --no-open` 把本机看板交给人工审核员。用 `crew 新稿.json` 检查整稿进度。
+4. **校样和交付。** 准备检查与听审通过后，用 `proof 新稿.json --mix` 核对整片声音、字幕和画面。再执行 `build 新稿.json`、`check 书名` 和 `play 书名`。所有书共用 `纸上漫游/书架` 与 `纸上漫游/绘本播放器.cmd`。仅按要求另导出视频。
+
+## 可选依赖和开发验证
+
+- **语音**仅用于配音。仓库提供音色预设。合成需要自备模型和 ONNX Runtime，安装位置见[音色与剪辑](纸上漫游/音色与剪辑.md)。也可导入 PCM WAV 或使用静音分镜。
+- **FFmpeg** 用于视频导出、离线网页音频编码及紧凑旁白等功能。将支持所需编码器的 `ffmpeg.exe` 放到 `纸上漫游/bin/`。普通书包的播放无需安装语音模型。
+- **开发测试**在完成构建后运行。Windows 的紧凑旁白测试需要上述 FFmpeg。WebAssembly 验证需要 Node.js。
 
 ```powershell
-.\.venv\Scripts\python.exe .\测试\voice_test.py
-.\.venv\Scripts\python.exe .\测试\cover_test.py
+$previousHome = $env:PBOOK_HOME
+try {
+    $env:PBOOK_HOME = (Resolve-Path -LiteralPath '.\纸上漫游').Path
+    cargo test --manifest-path .\纸上漫游\rust\Cargo.toml --release --locked
+    if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
+} finally {
+    $env:PBOOK_HOME = $previousHome
+}
+node .\纸上漫游\rust\web-decoder\verify.cjs
 ```
+
+本仓库提供源码、配套技能、文档及示例输入。工程、私人录音、语音模型、成品书包、视频和应用安装包均不随源码发布。
+
+[使用说明](纸上漫游/使用说明.md) · [短分镜与命令](popup-storybook/references/pbook.md) · [矢量画室](纸上漫游/矢量画室.md) · [骨骼动作](popup-storybook/references/rig.md) · [Web 解码器](纸上漫游/rust/web-decoder/README.md) · [Android TV](纸上漫游/android-tv/README.md) · [绿联 NAS](纸上漫游/ugos/README.md)

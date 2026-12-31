@@ -1,4 +1,4 @@
 interface:
-  display_name: "立体绘本导演"
-  short_description: "用 Vivian 女声制作 PBook，复用纸件并批量导出横屏绘本和竖屏探险"
-  default_prompt: "用 $popup-storybook 把《狼来了》拍成立体绘本，由 Vivian 温柔讲述，横屏翻书，竖屏向前探险。"
+  display_name: "绘本小导演"
+  short_description: "导演确认方案，看板并行派工和接手续作，逐段实听并统计制作消耗"
+  default_prompt: "用 $popup-storybook 制作《晚风送信》。导演先与我确认画幅、故事、受众和交付方案，在看板确认方案后安排剧组并行制作，记录交接和实际消耗。每段配音由独立审核员 Agent 或人工审核员实听通过后交剪辑。逐集完成准备检查，用公共播放器验收。"
